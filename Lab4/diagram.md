@@ -1,12 +1,12 @@
 ```mermaid
 flowchart TB
-    classDef gl fill:#fff4e5,stroke:#c77700
-    classDef rs fill:#e8f1ff,stroke:#2b6cb0
-    classDef sq fill:#f3e8ff,stroke:#7e3fb8
-    classDef ui fill:#e6f7ec,stroke:#2f855a
-    classDef st fill:#ffe8e8,stroke:#c53030
+    classDef gl fill:#fff4e5,stroke:#c77700,color:#000
+    classDef rs fill:#e8f1ff,stroke:#2b6cb0,color:#000
+    classDef sq fill:#f3e8ff,stroke:#7e3fb8,color:#000
+    classDef ui fill:#e6f7ec,stroke:#2f855a,color:#000
+    classDef st fill:#ffe8e8,stroke:#c53030,color:#000
     classDef bar fill:#000,stroke:#000,color:#000
-    classDef fin fill:#fff,stroke:#000,stroke-width:3px
+    classDef fin fill:#fff,stroke:#000,stroke-width:3px,color:#000
 
  START((" ")):::fin
     G1["GameLoop: забіг триває"]:::gl
