@@ -1,6 +1,14 @@
 ```mermaid
 flowchart TB
-    START((" ")):::fin
+    classDef gl fill:#fff4e5,stroke:#c77700
+    classDef rs fill:#e8f1ff,stroke:#2b6cb0
+    classDef sq fill:#f3e8ff,stroke:#7e3fb8
+    classDef ui fill:#e6f7ec,stroke:#2f855a
+    classDef st fill:#ffe8e8,stroke:#c53030
+    classDef bar fill:#000,stroke:#000,color:#000
+    classDef fin fill:#fff,stroke:#000,stroke-width:3px
+
+ START((" ")):::fin
     G1["GameLoop: забіг триває"]:::gl
     G2["GameLoop: визначити причину<br/>PlayerDied, ManualExit або LastWaveCleared"]:::gl
     R1["RunService: finishRun, отримати killCounts"]:::rs
