@@ -25,13 +25,14 @@ flowchart TB
     U4["Гравець: бачить підсумок"]:::ui
     D6{"cloud_sync_enabled?"}:::rs
     C4["Хмару пропущено"]:::rs
+    C0["RunService: readProgress, listByPlayer"]:::rs
     C1["RunService: uploadProgress, таймер 5 с"]:::rs
     S1["Steam: прийняти прогрес"]:::st
     D5{"ack за 5 с?"}:::rs
     C2["RunService: setCloudSyncPending false"]:::rs
     C3["RunService: cancel, setCloudSyncPending true"]:::rs
     J1[" "]:::bar
-    R9["RunService: runFinished"]:::rs
+    R9["RunService: повернути RunOutcome"]:::rs
     G3["GameLoop: повернути гравця в меню"]:::gl
     ENDOK((" ")):::fin
 
@@ -42,10 +43,11 @@ flowchart TB
     ENDLOST((" ")):::fin
     U2["UI: showSummary, результат у черзі"]:::ui
     Q2["SaveQueue: очікування наступного запуску"]:::sq
-    Q3["GameLauncher: retryPending, записи з attempts менше 3"]:::sq
+    Q0["GameLauncher: retryPending"]:::gl
+    Q3["RetryService: listRetryable, записи з attempts менше 3"]:::sq
     RA["RunService: applyResult, begin, запис, Bestiary, розблокування"]:::rs
     D3{"Запис успішний?"}:::rs
-    RB["RunService: rollback, attempts + 1"]:::rs
+    RB["RunService: rollback<br/>RetryService: registerFailure, attempts + 1"]:::rs
     D4{"attempts менше 3?"}:::sq
     U5["UI: showError, результат лишається в черзі"]:::ui
     ENDFAIL((" ")):::fin
@@ -61,7 +63,8 @@ flowchart TB
     F1 --> D6
     U1 -. "підсумок" .-> U4
     U4 --> J1
-    D6 -- "так" --> C1
+    D6 -- "так" --> C0
+    C0 --> C1
     D6 -- "ні" --> C4
     C4 --> J1
     C1 -. "uploadProgress" .-> S1
@@ -71,7 +74,7 @@ flowchart TB
     C2 --> J1
     C3 --> J1
     J1 --> R9
-    R9 -. "runFinished" .-> G3
+    R9 -. "RunOutcome, відповідь finishRun" .-> G3
     G3 --> ENDOK
 
     R8 -. "enqueue" .-> Q1
@@ -80,7 +83,8 @@ flowchart TB
     U3 --> ENDLOST
     D2 -- "так" --> U2
     U2 -. "showSummary" .-> Q2
-    Q2 -. "запуск гри" .-> Q3
+    Q2 -. "запуск гри" .-> Q0
+    Q0 -. "retryPending" .-> Q3
     Q3 -. "applyResult" .-> RA
     RA --> D3
     D3 -- "так, commit" --> R9
