@@ -1,0 +1,130 @@
+@startuml
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ranksep 55
+skinparam nodesep 35
+skinparam padding 3
+skinparam rectangle {
+  BorderColor #444444
+  BorderThickness 2
+}
+skinparam component {
+  BackgroundColor<<ui>> #e6f7ec
+  BorderColor<<ui>> #2f855a
+  BackgroundColor<<game>> #fff4e5
+  BorderColor<<game>> #c77700
+  BackgroundColor<<app>> #e8f1ff
+  BorderColor<<app>> #2b6cb0
+  BackgroundColor<<data>> #f3e8ff
+  BorderColor<<data>> #7e3fb8
+  BackgroundColor<<ext>> #ffe8e8
+  BorderColor<<ext>> #c53030
+}
+skinparam database {
+  BackgroundColor #f3e8ff
+  BorderColor #7e3fb8
+}
+
+actor "Гравець" as Player
+
+rectangle "Система: 2D survivors-like гра (.NET 10)" as Sys {
+  interface IPresentation
+  interface IRunFinisher
+  interface IKillStats
+  interface IRetryTrigger
+  interface IPendingSaves
+  interface IResultApplier
+  interface ITransaction
+  interface ISessionStore
+  interface IPlayerStore
+  interface IBestiaryStore
+  interface ICatalogStore
+  interface ISqlMain
+  interface ISqlQueue
+
+  package "Подання" {
+    component [UI] <<ui>> as UI
+  }
+
+  package "Ігрова логіка" {
+    component [GameLauncher] <<game>> as GameLauncher
+    component [GameLoop] <<game>> as GameLoop
+    component [KillTracker] <<game>> as KillTracker
+  }
+
+  package "Прикладні сервіси" {
+    component [RunService] <<app>> as RunService
+    component [RetryService] <<app>> as RetryService
+    component [SaveQueue] <<app>> as SaveQueue
+  }
+
+  package "Доступ до даних" {
+    component [TransactionManager] <<data>> as Tx
+    component [SessionRepository] <<data>> as SessionRepo
+    component [PlayerRepository] <<data>> as PlayerRepo
+    component [BestiaryRepository] <<data>> as BestiaryRepo
+    component [CatalogRepository] <<data>> as CatalogRepo
+  }
+
+  package "Сховища (SQLite, NFR-10)" {
+    database "game.db\nGAME_SESSION, PLAYER, BESTIARY,\nPLAYER_SKILL_CARD, ENEMY, SKILL_CARD" as MainDB
+    database "pending.db\nPENDING_SAVE" as QueueDB
+  }
+}
+
+package "Зовнішня система" {
+  component [Steam Cloud] <<ext>> as Steam
+  interface ICloudSync
+}
+
+Player --> UI : ввід, підсумок
+Player --> GameLoop : керування
+
+UI -- IPresentation
+GameLoop ..> IRunFinisher
+RunService -- IRunFinisher
+KillTracker -- IKillStats
+GameLoop ..> IKillStats
+
+GameLauncher ..> IRetryTrigger
+RetryService -- IRetryTrigger
+
+RetryService ..> IPendingSaves
+RetryService ..> IResultApplier
+RetryService ..> IPresentation
+RunService -- IResultApplier
+
+SaveQueue -- IPendingSaves
+RunService ..> IPendingSaves
+RunService ..> IPresentation
+
+RunService ..> ITransaction
+Tx -- ITransaction
+RunService ..> ISessionStore
+SessionRepo -- ISessionStore
+RunService ..> IPlayerStore
+PlayerRepo -- IPlayerStore
+RunService ..> IBestiaryStore
+BestiaryRepo -- IBestiaryStore
+RunService ..> ICatalogStore
+CatalogRepo -- ICatalogStore
+
+RunService ..> ICloudSync
+Steam -- ICloudSync
+
+Tx ..> ISqlMain
+SessionRepo ..> ISqlMain
+PlayerRepo ..> ISqlMain
+BestiaryRepo ..> ISqlMain
+CatalogRepo ..> ISqlMain
+MainDB -- ISqlMain
+
+SaveQueue ..> ISqlQueue
+QueueDB -- ISqlQueue
+UI -[hidden]down- RunService
+GameLoop -[hidden]down- RunService
+RunService -[hidden]down- SessionRepo
+SessionRepo -[hidden]down- MainDB
+SaveQueue -[hidden]down- QueueDB
+@enduml
