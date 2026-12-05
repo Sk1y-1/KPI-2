@@ -19,7 +19,7 @@
 
 | Повідомлення | Відправник | Одержувач | Реакція | Без відповіді | Є в Sequence |
 |---|---|---|---|---|---|
-| `finishRun` | GameLoop | RunService | `runFinished` | не виникає | SC-1…SC-7 |
+| `finishRun` | GameLoop | RunService | `RunOutcome` (`runFinished` у Sequence) | не виникає | SC-1…SC-7 |
 | `closeSession`, `addExperience`, `insertIfAbsent`, Bestiary | RunService | сутності | відповідь або `DBWriteError` | `rollback` | SC-1…SC-5 |
 | `enqueue` | RunService | SaveQueue | запис у чергу | `showError`, результат втрачено | SC-6 без гілки помилки |
 | `showSummary` | RunService | UI | немає | процес іде далі | SC-2…SC-7 |
