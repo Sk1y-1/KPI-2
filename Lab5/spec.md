@@ -1,7 +1,7 @@
 # Домен: одиночна 2D survivors-like гра
 
 Модель даних: `Lab3/EDR_v3.md`. Вимоги: `Lab3/EARS_v2.md` (на основі `Lab2/EARS.md`). Взаємодія: `Lab3/SC/SC-1…SC-7`. Процес: `Lab4/spec.md`, `Lab4/diagram.md`.
-Супутні файли: `diagram.puml` (джерело), `diagram.png` (рендер), `audit.md`, `DEFENSE.md`, `ADR/adr.md`.
+Супутні файли: `diagram.puml` (джерело), `diagram.png` (рендер), `audit.md`, `ADR/adr.md`.
 
 ## Мета
 
