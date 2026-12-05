@@ -7,6 +7,7 @@ sequenceDiagram
     participant S as Game_Session
     participant PL as Player
     participant SQ as SaveQueue
+    participant RT as RetryService
     participant UI as UI
     participant L as GameLauncher
     GL->>RS: finishRun(sessionId, reason, runStats)
@@ -35,12 +36,16 @@ sequenceDiagram
     RS-->>GL: runFinished(sessionId)
     deactivate RS
     Note over L,SQ: наступний запуск гри
-    L->>SQ: retryPending()
+    L->>RT: retryPending()
+    activate RT
+    RT->>SQ: listRetryable(attempts < 3)
     activate SQ
-    SQ->>SQ: loadPending(attempts < 3)
+    SQ-->>RT: pendingSaves
+    deactivate SQ
     loop поки не збережено і attempts < 3
-        SQ->>RS: applyResult(pendingSave)
+        RT->>RS: applyResult(pendingSave)
         activate RS
+        RS->>RS: checkSession(sessionId, in_progress)
         RS->>DB: begin()
         activate DB
         RS->>S: closeSession(sessionId, endTime, earnedExperience, wavesSurvived, COMPLETED)
@@ -60,14 +65,14 @@ sequenceDiagram
         end
         deactivate S
         deactivate DB
-        RS-->>SQ: result (applied або failed)
+        RS-->>RT: result (applied або failed)
         deactivate RS
-        SQ->>SQ: updateQueue(pendingSaveId, result)
+        RT->>SQ: remove(pendingSaveId) або registerFailure(pendingSaveId)
     end
     opt attempts = 3, результат не збережено
-        SQ->>UI: showError(saveFailed)
+        RT->>UI: showError(saveFailed)
         Note over SQ: результат лишається в черзі
     end
-    SQ-->>L: retryFinished
-    deactivate SQ
+    RT-->>L: retryFinished
+    deactivate RT
 ```
