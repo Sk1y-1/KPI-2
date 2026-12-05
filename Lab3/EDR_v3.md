@@ -53,7 +53,7 @@ erDiagram
     }
     PENDING_SAVE {
         UUID id PK
-        UUID session_id FK
+        UUID session_id "логічне посилання на GAME_SESSION, без FK між файлами БД"
         string payload "end, earned_experience, waves_survived, killCounts"
         number attempts
         datetime created_at
@@ -67,5 +67,5 @@ erDiagram
     PLAYER ||--o{ BESTIARY : "tracks_kills"
     ENEMY ||--o{ BESTIARY : "references"
     ENEMY |o--o{ SKILL_CARD : "unlocks_card"
-    GAME_SESSION ||--o| PENDING_SAVE : "queued_as"
+    GAME_SESSION ||..o| PENDING_SAVE : "queued_as (логічне посилання)"
 ```
